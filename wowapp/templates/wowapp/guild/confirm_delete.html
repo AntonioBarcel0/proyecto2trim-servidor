@@ -1,0 +1,41 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}Eliminar Hermandad - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="wow-card card">
+            <div class="card-header py-3" style="border-bottom-color: #e74c3c;">
+                <h4 class="mb-0" style="color: #e74c3c;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación
+                </h4>
+            </div>
+            <div class="card-body p-4 text-center">
+                <i class="fas fa-shield-alt" style="font-size: 4rem; color: #e74c3c; opacity: 0.7;"></i>
+                <h5 class="mt-3 mb-2" style="color: var(--wow-text);">¿Eliminar la hermandad?</h5>
+                <p class="text-muted mb-1">
+                    Estás a punto de eliminar la hermandad:
+                </p>
+                <p class="fw-bold fs-5" style="color: var(--wow-gold);">{{ object.name }}</p>
+                <div class="alert alert-danger text-start mt-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Advertencia:</strong> Esta acción eliminará también todas las bandas asociadas.
+                    Los personajes miembros permanecerán pero sin hermandad. Esta acción no se puede deshacer.
+                </div>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{% url 'guild-detail' object.pk %}" class="btn-wow-outline">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <form method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Sí, eliminar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

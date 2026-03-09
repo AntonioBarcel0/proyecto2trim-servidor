@@ -1,0 +1,4 @@
+django>=4.2,<5.0
+django-filter>=23.0
+matplotlib>=3.7
+pillow>=10.0

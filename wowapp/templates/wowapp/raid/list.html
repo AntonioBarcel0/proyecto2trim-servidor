@@ -1,0 +1,192 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}Bandas - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="wow-section-title mb-0">
+        <i class="fas fa-skull-crossbones me-2"></i>Bandas
+    </h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'raid-create' %}" class="btn-wow btn">
+        <i class="fas fa-plus me-2"></i>Nueva Banda
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filter Form -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label"><i class="fas fa-search me-1"></i>Nombre</label>
+            {{ filter.form.name }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-fire me-1"></i>Dificultad</label>
+            {{ filter.form.difficulty }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-sort me-1"></i>Ordenar por</label>
+            {{ filter.form.ordering }}
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn-wow btn w-100">
+                <i class="fas fa-filter me-1"></i>Filtrar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Raid List -->
+{% if raids %}
+<div class="table-responsive">
+    <table class="table wow-table">
+        <thead>
+            <tr>
+                <th>Banda</th>
+                <th>Instancia</th>
+                <th>Hermandad</th>
+                <th>Dificultad</th>
+                <th>Fecha</th>
+                <th>Jugadores</th>
+                <th>Inscritos</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for raid in raids %}
+            <tr>
+                <td>
+                    <a href="{% url 'raid-detail' raid.pk %}" style="color: var(--wow-gold); text-decoration: none; font-weight: 600;">
+                        {{ raid.name }}
+                    </a>
+                    {% if raid.description %}
+                    <br><small class="text-muted">{{ raid.description|truncatechars:50 }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    <small>{{ raid.get_instance_display }}</small>
+                </td>
+                <td>
+                    <a href="{% url 'guild-detail' raid.guild.pk %}" style="color: var(--wow-text-muted); text-decoration: none;">
+                        {{ raid.guild.name }}
+                    </a>
+                    <br>
+                    <span class="badge badge-{{ raid.guild.faction }}" style="font-size: 0.65rem;">
+                        {{ raid.guild.get_faction_display }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-{{ raid.difficulty }}">
+                        {{ raid.get_difficulty_display }}
+                    </span>
+                </td>
+                <td>
+                    <small>{{ raid.scheduled_date|date:"d/m/Y" }}</small><br>
+                    <small class="text-muted">{{ raid.scheduled_date|date:"H:i" }}</small>
+                </td>
+                <td class="text-center">
+                    <span style="color: var(--wow-gold);">{{ raid.max_players }}</span>
+                </td>
+                <td class="text-center">
+                    <span class="badge" style="background-color: var(--wow-border); color: var(--wow-text);">
+                        {{ raid.signup_count }}
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'raid-detail' raid.pk %}" class="btn btn-sm btn-wow-outline" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if user.is_authenticated and user == raid.created_by or user.is_staff %}
+                        <a href="{% url 'raid-update' raid.pk %}" class="btn btn-sm" style="color: var(--wow-gold); border: 1px solid var(--wow-gold); padding: 0.2rem 0.5rem;">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'raid-delete' raid.pk %}" class="btn btn-sm" style="color: #e74c3c; border: 1px solid #e74c3c; padding: 0.2rem 0.5rem;">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-4" aria-label="Paginación">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+    <p class="text-center text-muted small">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} &mdash; {{ page_obj.paginator.count }} bandas en total
+    </p>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-skull-crossbones" style="font-size: 4rem; color: var(--wow-text-muted);"></i>
+    <h3 class="mt-3" style="color: var(--wow-text-muted);">No se encontraron bandas</h3>
+    <p class="text-muted">Prueba con otros filtros o crea la primera banda.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'raid-create' %}" class="btn-wow btn mt-2">
+        <i class="fas fa-plus me-2"></i>Crear Banda
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.filter-card select').forEach(el => {
+        el.classList.add('form-select');
+        el.style.backgroundColor = '#0f172a';
+        el.style.borderColor = 'var(--wow-border)';
+        el.style.color = 'var(--wow-text)';
+    });
+    document.querySelectorAll('.filter-card input').forEach(el => {
+        el.classList.add('form-control');
+        el.style.backgroundColor = '#0f172a';
+        el.style.borderColor = 'var(--wow-border)';
+        el.style.color = 'var(--wow-text)';
+    });
+</script>
+{% endblock %}

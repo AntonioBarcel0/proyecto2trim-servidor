@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WoW Guild Manager{% endblock %}</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --wow-gold: #c8a951;
+            --wow-gold-light: #f0d080;
+            --wow-dark: #1a1a2e;
+            --wow-card: #16213e;
+            --wow-card-hover: #1f2d4e;
+            --wow-border: #2a3a5e;
+            --wow-text: #e0e0e0;
+            --wow-text-muted: #8a9bbf;
+            --alliance-blue: #4a90d9;
+            --horde-red: #c0392b;
+        }
+
+        body {
+            background-color: var(--wow-dark);
+            color: var(--wow-text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #0d0d1a 100%);
+            border-bottom: 2px solid var(--wow-gold);
+            box-shadow: 0 2px 20px rgba(200, 169, 81, 0.3);
+        }
+
+        .navbar-brand {
+            color: var(--wow-gold) !important;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(200, 169, 81, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .navbar-brand:hover {
+            color: var(--wow-gold-light) !important;
+        }
+
+        .nav-link {
+            color: var(--wow-text) !important;
+            transition: color 0.2s, text-shadow 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--wow-gold) !important;
+            text-shadow: 0 0 8px rgba(200, 169, 81, 0.4);
+        }
+
+        .navbar-toggler {
+            border-color: var(--wow-gold);
+        }
+
+        .navbar-toggler-icon {
+            filter: invert(75%) sepia(50%) saturate(500%) hue-rotate(5deg);
+        }
+
+        /* Cards */
+        .wow-card {
+            background-color: var(--wow-card);
+            border: 1px solid var(--wow-border);
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .wow-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(200, 169, 81, 0.2);
+            border-color: var(--wow-gold);
+        }
+
+        .wow-card .card-header {
+            background: linear-gradient(135deg, #1f2d4e, #16213e);
+            border-bottom: 1px solid var(--wow-gold);
+            color: var(--wow-gold);
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn-wow {
+            background: linear-gradient(135deg, #b8860b, var(--wow-gold));
+            border: none;
+            color: #1a1a2e;
+            font-weight: 700;
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            transition: all 0.2s;
+            text-shadow: none;
+        }
+
+        .btn-wow:hover {
+            background: linear-gradient(135deg, var(--wow-gold), var(--wow-gold-light));
+            color: #0d0d1a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(200, 169, 81, 0.4);
+        }
+
+        .btn-wow-outline {
+            background: transparent;
+            border: 1px solid var(--wow-gold);
+            color: var(--wow-gold);
+            padding: 0.5rem 1.2rem;
+            border-radius: 5px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-wow-outline:hover {
+            background: var(--wow-gold);
+            color: #1a1a2e;
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-control,
+        .form-select {
+            background-color: #0f172a;
+            border: 1px solid var(--wow-border);
+            color: var(--wow-text);
+            border-radius: 5px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0f172a;
+            border-color: var(--wow-gold);
+            color: var(--wow-text);
+            box-shadow: 0 0 0 0.2rem rgba(200, 169, 81, 0.25);
+        }
+
+        .form-control::placeholder {
+            color: var(--wow-text-muted);
+        }
+
+        .form-label {
+            color: var(--wow-gold);
+            font-weight: 500;
+        }
+
+        /* Section headers */
+        .wow-section-title {
+            color: var(--wow-gold);
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-shadow: 0 0 15px rgba(200, 169, 81, 0.3);
+            border-bottom: 2px solid var(--wow-gold);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Badges */
+        .badge-alliance {
+            background-color: var(--alliance-blue);
+            color: white;
+        }
+
+        .badge-horde {
+            background-color: var(--horde-red);
+            color: white;
+        }
+
+        .badge-mythic { background-color: #e74c3c; color: white; }
+        .badge-heroic { background-color: #9b59b6; color: white; }
+        .badge-normal { background-color: #3498db; color: white; }
+        .badge-lfr { background-color: #95a5a6; color: white; }
+
+        .badge-tank { background-color: #3498db; color: white; }
+        .badge-healer { background-color: #2ecc71; color: #1a1a2e; }
+        .badge-dps { background-color: #e74c3c; color: white; }
+
+        .badge-confirmed { background-color: #2ecc71; color: #1a1a2e; }
+        .badge-tentative { background-color: #f39c12; color: #1a1a2e; }
+        .badge-declined { background-color: #e74c3c; color: white; }
+
+        /* Stats boxes */
+        .stat-box {
+            background: linear-gradient(135deg, var(--wow-card), #1f2d4e);
+            border: 1px solid var(--wow-gold);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(200, 169, 81, 0.25);
+        }
+
+        .stat-box .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--wow-gold);
+        }
+
+        .stat-box .stat-label {
+            color: var(--wow-text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Pagination */
+        .page-link {
+            background-color: var(--wow-card);
+            border-color: var(--wow-border);
+            color: var(--wow-text);
+        }
+
+        .page-link:hover {
+            background-color: var(--wow-gold);
+            border-color: var(--wow-gold);
+            color: #1a1a2e;
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--wow-gold);
+            border-color: var(--wow-gold);
+            color: #1a1a2e;
+        }
+
+        /* Alerts */
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.15);
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.15);
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .alert-warning {
+            background-color: rgba(243, 156, 18, 0.15);
+            border-color: #f39c12;
+            color: #f39c12;
+        }
+
+        .alert-info {
+            background-color: rgba(52, 152, 219, 0.15);
+            border-color: #3498db;
+            color: #3498db;
+        }
+
+        /* Table */
+        .wow-table {
+            background-color: var(--wow-card);
+            border: 1px solid var(--wow-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .wow-table thead {
+            background: linear-gradient(135deg, #1f2d4e, #16213e);
+        }
+
+        .wow-table thead th {
+            color: var(--wow-gold);
+            border-bottom: 2px solid var(--wow-gold);
+            font-weight: 600;
+        }
+
+        .wow-table tbody tr {
+            border-bottom: 1px solid var(--wow-border);
+            transition: background-color 0.2s;
+        }
+
+        .wow-table tbody tr:hover {
+            background-color: var(--wow-card-hover);
+        }
+
+        .wow-table tbody td {
+            color: var(--wow-text);
+            vertical-align: middle;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #0d0d1a, #1a1a2e);
+            border-top: 1px solid var(--wow-gold);
+            color: var(--wow-text-muted);
+            padding: 1.5rem 0;
+            margin-top: 3rem;
+        }
+
+        footer a {
+            color: var(--wow-gold);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--wow-gold-light);
+        }
+
+        /* Hero section */
+        .wow-hero {
+            background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 40%, #16213e 100%);
+            border-bottom: 2px solid var(--wow-gold);
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wow-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(200, 169, 81, 0.05) 0%, transparent 70%);
+        }
+
+        /* Filter form */
+        .filter-card {
+            background-color: var(--wow-card);
+            border: 1px solid var(--wow-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--wow-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--wow-gold);
+            border-radius: 4px;
+        }
+
+        /* Text muted override */
+        .text-muted {
+            color: var(--wow-text-muted) !important;
+        }
+
+        /* Links */
+        a {
+            color: var(--wow-gold);
+        }
+
+        a:hover {
+            color: var(--wow-gold-light);
+        }
+
+        /* Character class icon colors */
+        .class-warrior { color: #c79c6e; }
+        .class-paladin { color: #f58cba; }
+        .class-hunter { color: #abd473; }
+        .class-rogue { color: #fff569; }
+        .class-priest { color: #ffffff; }
+        .class-shaman { color: #0070de; }
+        .class-mage { color: #69ccf0; }
+        .class-warlock { color: #9482c9; }
+        .class-druid { color: #ff7d0a; }
+        .class-death_knight { color: #c41e3a; }
+
+        /* Invalid feedback */
+        .invalid-feedback {
+            color: #e74c3c;
+        }
+        .is-invalid {
+            border-color: #e74c3c !important;
+        }
+        .is-invalid:focus {
+            box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25) !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-dragon me-2"></i>WoW Guild Manager
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home me-1"></i>Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'guild' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'guild-list' %}">
+                            <i class="fas fa-shield-alt me-1"></i>Hermandades
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'character' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'character-list' %}">
+                            <i class="fas fa-user-ninja me-1"></i>Personajes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'raid' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'raid-list' %}">
+                            <i class="fas fa-skull-crossbones me-1"></i>Bandas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'stats' %}active{% endif %}" href="{% url 'stats' %}">
+                            <i class="fas fa-chart-bar me-1"></i>Estadísticas
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>{{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" style="background-color: var(--wow-card); border-color: var(--wow-gold);">
+                                {% if user.is_staff %}
+                                <li>
+                                    <a class="dropdown-item" href="/admin/" style="color: var(--wow-text);">
+                                        <i class="fas fa-cogs me-2"></i>Administración
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" style="border-color: var(--wow-border);"></li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'logout' %}" style="color: var(--wow-text);">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt me-1"></i>Iniciar Sesión
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">
+                                <i class="fas fa-user-plus me-1"></i>Registrarse
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="fas fa-dragon me-2" style="color: var(--wow-gold);"></i>
+                <strong style="color: var(--wow-gold);">WoW Guild Manager</strong>
+                &mdash; Sistema de Gestión de Hermandades y Bandas
+            </p>
+            <p class="mb-0 small">
+                Inspirado en el universo de <em>World of Warcraft</em> &copy; Blizzard Entertainment
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

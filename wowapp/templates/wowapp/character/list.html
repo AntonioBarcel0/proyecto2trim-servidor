@@ -1,0 +1,204 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}Personajes - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="wow-section-title mb-0">
+        <i class="fas fa-user-ninja me-2"></i>Personajes
+    </h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'character-create' %}" class="btn-wow btn">
+        <i class="fas fa-plus me-2"></i>Nuevo Personaje
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filter Form -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-search me-1"></i>Nombre</label>
+            {{ filter.form.name }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-horse-head me-1"></i>Raza</label>
+            {{ filter.form.race }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-magic me-1"></i>Clase</label>
+            {{ filter.form.character_class }}
+        </div>
+        <div class="col-md-2">
+            <label class="form-label"><i class="fas fa-crosshairs me-1"></i>Rol</label>
+            {{ filter.form.role }}
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Nv. Min</label>
+            {{ filter.form.level_min }}
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Nv. Max</label>
+            {{ filter.form.level_max }}
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn-wow btn w-100">
+                <i class="fas fa-filter"></i>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Character List -->
+{% if characters %}
+<div class="row g-3">
+    {% for character in characters %}
+    <div class="col-md-6 col-lg-4">
+        <div class="wow-card card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="card-title mb-0">
+                            <a href="{% url 'character-detail' character.pk %}" style="color: var(--wow-gold); text-decoration: none;">
+                                {{ character.name }}
+                            </a>
+                        </h5>
+                        <small class="text-muted">{{ character.get_race_display }}</small>
+                    </div>
+                    <span class="badge badge-{{ character.role }}">{{ character.get_role_display }}</span>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <span class="badge" style="background-color: var(--wow-border); color: var(--wow-text);">
+                        <i class="fas fa-hat-wizard me-1"></i>{{ character.get_character_class_display }}
+                    </span>
+                    <span class="badge" style="background-color: rgba(200, 169, 81, 0.2); color: var(--wow-gold); border: 1px solid var(--wow-gold);">
+                        Nv. {{ character.level }}
+                    </span>
+                    {% if character.item_level > 0 %}
+                    <span class="badge" style="background-color: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71;">
+                        iLv. {{ character.item_level }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if character.guild %}
+                <div class="small mb-2">
+                    <i class="fas fa-shield-alt me-1" style="color: var(--wow-gold);"></i>
+                    <a href="{% url 'guild-detail' character.guild.pk %}" style="color: var(--wow-text-muted);">
+                        {{ character.guild.name }}
+                    </a>
+                </div>
+                {% else %}
+                <div class="small mb-2 text-muted fst-italic">
+                    <i class="fas fa-user-slash me-1"></i>Sin hermandad
+                </div>
+                {% endif %}
+
+                <div class="small text-muted">
+                    <i class="fas fa-user me-1"></i>{{ character.owner.username }}
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between" style="border-top: 1px solid var(--wow-border); background: transparent;">
+                <a href="{% url 'character-detail' character.pk %}" class="btn-wow-outline" style="font-size: 0.8rem; padding: 0.25rem 0.75rem;">
+                    <i class="fas fa-eye me-1"></i>Ver
+                </a>
+                {% if user.is_authenticated and user == character.owner or user.is_staff %}
+                <div class="d-flex gap-1">
+                    <a href="{% url 'character-update' character.pk %}" class="btn btn-sm" style="color: var(--wow-gold); border: 1px solid var(--wow-gold);">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'character-delete' character.pk %}" class="btn btn-sm" style="color: #e74c3c; border: 1px solid #e74c3c;">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-4" aria-label="Paginación">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+    <p class="text-center text-muted small">
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} &mdash; {{ page_obj.paginator.count }} personajes en total
+    </p>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-user-ninja" style="font-size: 4rem; color: var(--wow-text-muted);"></i>
+    <h3 class="mt-3" style="color: var(--wow-text-muted);">No se encontraron personajes</h3>
+    <p class="text-muted">Prueba con otros filtros o crea el primer personaje.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'character-create' %}" class="btn-wow btn mt-2">
+        <i class="fas fa-plus me-2"></i>Crear Personaje
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.filter-card select').forEach(el => {
+        el.classList.add('form-select');
+        el.style.backgroundColor = '#0f172a';
+        el.style.borderColor = 'var(--wow-border)';
+        el.style.color = 'var(--wow-text)';
+    });
+    document.querySelectorAll('.filter-card input[type="text"]').forEach(el => {
+        el.classList.add('form-control');
+        el.style.backgroundColor = '#0f172a';
+        el.style.borderColor = 'var(--wow-border)';
+        el.style.color = 'var(--wow-text)';
+    });
+    document.querySelectorAll('.filter-card input[type="number"]').forEach(el => {
+        el.classList.add('form-control');
+        el.style.backgroundColor = '#0f172a';
+        el.style.borderColor = 'var(--wow-border)';
+        el.style.color = 'var(--wow-text)';
+        el.style.padding = '0.375rem 0.5rem';
+    });
+</script>
+{% endblock %}

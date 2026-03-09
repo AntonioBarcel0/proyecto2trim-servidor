@@ -1,0 +1,167 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}{{ character.name }} - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<!-- Character Header -->
+<div class="wow-card card mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-start">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--wow-card), #1f2d4e);
+                                border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                                border: 2px solid var(--wow-gold);">
+                        <i class="fas fa-user-ninja" style="font-size: 2.5rem; color: var(--wow-gold);"></i>
+                    </div>
+                    <div>
+                        <h1 class="mb-1" style="color: var(--wow-gold);">{{ character.name }}</h1>
+                        <p class="mb-0 text-muted">{{ character.get_race_display }} &mdash; {{ character.get_character_class_display }}</p>
+                    </div>
+                </div>
+
+                <!-- Character Stats -->
+                <div class="row g-2 mb-3">
+                    <div class="col-auto">
+                        <span class="badge fs-6" style="background-color: rgba(200, 169, 81, 0.2); color: var(--wow-gold); border: 1px solid var(--wow-gold);">
+                            <i class="fas fa-star me-1"></i>Nivel {{ character.level }}
+                        </span>
+                    </div>
+                    {% if character.item_level > 0 %}
+                    <div class="col-auto">
+                        <span class="badge fs-6" style="background-color: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71;">
+                            <i class="fas fa-sword me-1"></i>Nivel de Objeto {{ character.item_level }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    <div class="col-auto">
+                        <span class="badge badge-{{ character.role }} fs-6">
+                            {% if character.role == 'tank' %}
+                            <i class="fas fa-shield-alt me-1"></i>
+                            {% elif character.role == 'healer' %}
+                            <i class="fas fa-heart me-1"></i>
+                            {% else %}
+                            <i class="fas fa-crosshairs me-1"></i>
+                            {% endif %}
+                            {{ character.get_role_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Guild Info -->
+                <div class="mb-3">
+                    {% if character.guild %}
+                    <p class="mb-1">
+                        <i class="fas fa-shield-alt me-2" style="color: var(--wow-gold);"></i>
+                        Hermandad:
+                        <a href="{% url 'guild-detail' character.guild.pk %}">
+                            <strong>{{ character.guild.name }}</strong>
+                        </a>
+                        <span class="badge badge-{{ character.guild.faction }} ms-2">
+                            {{ character.guild.get_faction_display }}
+                        </span>
+                    </p>
+                    {% else %}
+                    <p class="mb-1 text-muted">
+                        <i class="fas fa-user-slash me-2"></i>Sin hermandad
+                    </p>
+                    {% endif %}
+                    <p class="mb-0 text-muted small">
+                        <i class="fas fa-user me-2"></i>Propietario:
+                        <strong style="color: var(--wow-text);">{{ character.owner.username }}</strong>
+                        &nbsp;&mdash;&nbsp;
+                        <i class="fas fa-calendar me-1"></i>Creado: {{ character.created_at|date:"d/m/Y" }}
+                    </p>
+                </div>
+
+                {% if character.biography %}
+                <div class="mt-3 p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid var(--wow-border);">
+                    <h6 style="color: var(--wow-gold);"><i class="fas fa-book me-2"></i>Biografía</h6>
+                    <p class="mb-0 text-muted">{{ character.biography }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4 text-end mt-3 mt-md-0">
+                {% if user.is_authenticated and user == character.owner or user.is_staff %}
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'character-update' character.pk %}" class="btn-wow-outline">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                    <a href="{% url 'character-delete' character.pk %}" class="btn btn-sm"
+                       style="color: #e74c3c; border: 1px solid #e74c3c; padding: 0.5rem 1rem;">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </a>
+                </div>
+                {% endif %}
+                <div class="mt-2">
+                    <a href="{% url 'character-list' %}" class="text-muted small">
+                        <i class="fas fa-arrow-left me-1"></i>Volver a la lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Raid Signup History -->
+<div class="wow-card card">
+    <div class="card-header">
+        <i class="fas fa-scroll me-2"></i>Historial de Inscripciones en Bandas
+    </div>
+    <div class="card-body p-0">
+        {% if signups %}
+        <div class="table-responsive">
+            <table class="table mb-0 wow-table" style="border: none; border-radius: 0;">
+                <thead>
+                    <tr>
+                        <th>Banda</th>
+                        <th>Instancia</th>
+                        <th>Dificultad</th>
+                        <th>Estado</th>
+                        <th>Nota</th>
+                        <th>Fecha de Inscripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for signup in signups %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'raid-detail' signup.raid.pk %}" style="color: var(--wow-gold); text-decoration: none;">
+                                {{ signup.raid.name }}
+                            </a>
+                        </td>
+                        <td><small>{{ signup.raid.get_instance_display }}</small></td>
+                        <td>
+                            <span class="badge badge-{{ signup.raid.difficulty }}">
+                                {{ signup.raid.get_difficulty_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ signup.status }}">{{ signup.get_status_display }}</span>
+                        </td>
+                        <td>
+                            {% if signup.note %}
+                            <small class="text-muted">{{ signup.note }}</small>
+                            {% else %}
+                            <small class="text-muted fst-italic">—</small>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ signup.signed_at|date:"d/m/Y H:i" }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-scroll" style="font-size: 2.5rem; color: var(--wow-text-muted);"></i>
+            <p class="mt-2 text-muted">Este personaje no se ha inscrito en ninguna banda aún.</p>
+            <a href="{% url 'raid-list' %}" class="btn-wow-outline">
+                <i class="fas fa-skull-crossbones me-1"></i>Ver Bandas
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

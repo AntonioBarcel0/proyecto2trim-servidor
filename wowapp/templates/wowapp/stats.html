@@ -1,0 +1,159 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}Estadísticas - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<h1 class="wow-section-title">
+    <i class="fas fa-chart-bar me-2"></i>Estadísticas de Azeroth
+</h1>
+
+<!-- Global Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.total_guilds }}</div>
+            <div class="stat-label"><i class="fas fa-shield-alt me-1"></i>Hermandades</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.total_characters }}</div>
+            <div class="stat-label"><i class="fas fa-user-ninja me-1"></i>Personajes</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.total_raids }}</div>
+            <div class="stat-label"><i class="fas fa-skull-crossbones me-1"></i>Bandas</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.total_signups }}</div>
+            <div class="stat-label"><i class="fas fa-pen me-1"></i>Inscripciones</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.avg_character_level|floatformat:1 }}</div>
+            <div class="stat-label"><i class="fas fa-star me-1"></i>Nv. Medio</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="stat-box">
+            <div class="stat-number">{{ stats.max_item_level }}</div>
+            <div class="stat-label"><i class="fas fa-gem me-1"></i>iLv. Máximo</div>
+        </div>
+    </div>
+</div>
+
+{% if charts %}
+<!-- Charts Row 1 -->
+<div class="row g-4 mb-4">
+    {% if charts.class_chart %}
+    <div class="col-md-7">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-hat-wizard me-2"></i>Personajes por Clase
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.class_chart }}" class="img-fluid" alt="Personajes por Clase"
+                     style="max-height: 350px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.race_chart %}
+    <div class="col-md-5">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-horse-head me-2"></i>Personajes por Raza
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.race_chart }}" class="img-fluid" alt="Personajes por Raza"
+                     style="max-height: 350px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-4 mb-4">
+    {% if charts.faction_chart %}
+    <div class="col-md-5">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-flag me-2"></i>Hermandades por Facción
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.faction_chart }}" class="img-fluid" alt="Hermandades por Facción"
+                     style="max-height: 320px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.level_chart %}
+    <div class="col-md-7">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-star me-2"></i>Nivel Medio por Clase
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.level_chart }}" class="img-fluid" alt="Nivel Medio por Clase"
+                     style="max-height: 320px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Charts Row 3 -->
+<div class="row g-4">
+    {% if charts.difficulty_chart %}
+    <div class="col-md-6">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-fire me-2"></i>Bandas por Dificultad
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.difficulty_chart }}" class="img-fluid" alt="Bandas por Dificultad"
+                     style="max-height: 320px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if charts.role_chart %}
+    <div class="col-md-6">
+        <div class="wow-card card h-100">
+            <div class="card-header">
+                <i class="fas fa-crosshairs me-2"></i>Distribución de Roles
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.role_chart }}" class="img-fluid" alt="Distribución de Roles"
+                     style="max-height: 320px; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-chart-bar" style="font-size: 5rem; color: var(--wow-text-muted);"></i>
+    <h3 class="mt-3" style="color: var(--wow-text-muted);">No hay datos suficientes</h3>
+    <p class="text-muted">Crea hermandades, personajes y bandas para ver las estadísticas.</p>
+    <div class="d-flex gap-2 justify-content-center mt-3">
+        <a href="{% url 'guild-create' %}" class="btn-wow btn">
+            <i class="fas fa-plus me-1"></i>Crear Hermandad
+        </a>
+        <a href="{% url 'character-create' %}" class="btn-wow-outline">
+            <i class="fas fa-plus me-1"></i>Crear Personaje
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}{{ title }} - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="wow-card card">
+            <div class="card-header py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-skull-crossbones me-2"></i>{{ title }}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div><i class="fas fa-exclamation-triangle me-2"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Nombre de la Banda *
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.name.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.instance.id_for_label }}" class="form-label">
+                                <i class="fas fa-dungeon me-1"></i>Instancia *
+                            </label>
+                            {{ form.instance }}
+                            {% if form.instance.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.instance.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.difficulty.id_for_label }}" class="form-label">
+                                <i class="fas fa-fire me-1"></i>Dificultad *
+                            </label>
+                            {{ form.difficulty }}
+                            {% if form.difficulty.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.difficulty.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.guild.id_for_label }}" class="form-label">
+                                <i class="fas fa-shield-alt me-1"></i>Hermandad *
+                            </label>
+                            {{ form.guild }}
+                            {% if form.guild.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.guild.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.scheduled_date.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar-alt me-1"></i>Fecha y Hora *
+                            </label>
+                            {{ form.scheduled_date }}
+                            {% if form.scheduled_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.scheduled_date.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Debe ser una fecha futura.</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.max_players.id_for_label }}" class="form-label">
+                                <i class="fas fa-users me-1"></i>Máximo de Jugadores *
+                            </label>
+                            {{ form.max_players }}
+                            {% if form.max_players.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.max_players.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Entre 10 y 40. Mítico: exactamente 20.</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>Descripción
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.description.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">Opcional. Máximo 500 caracteres.</small>
+                        </div>
+                    </div>
+
+                    <!-- Difficulty info -->
+                    <div class="alert alert-info mt-3" style="background: rgba(52, 152, 219, 0.1); border-color: rgba(52, 152, 219, 0.3); color: var(--wow-text);">
+                        <i class="fas fa-info-circle me-2" style="color: #3498db;"></i>
+                        <strong style="color: #3498db;">Nota:</strong>
+                        Las bandas de dificultad <strong>Mítico</strong> requieren exactamente <strong>20 jugadores</strong>.
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a href="{% url 'raid-list' %}" class="btn-wow-outline">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn-wow btn">
+                            <i class="fas fa-save me-1"></i>Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

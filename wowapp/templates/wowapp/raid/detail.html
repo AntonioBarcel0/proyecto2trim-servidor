@@ -1,0 +1,283 @@
+{% extends 'wowapp/base.html' %}
+
+{% block title %}{{ raid.name }} - WoW Guild Manager{% endblock %}
+
+{% block content %}
+<!-- Raid Header -->
+<div class="wow-card card mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-start">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #2a0a0a, #3d1515);
+                                border-radius: 8px; display: flex; align-items: center; justify-content: center;
+                                border: 2px solid var(--wow-gold);">
+                        <i class="fas fa-skull-crossbones" style="font-size: 2.5rem; color: #e74c3c;"></i>
+                    </div>
+                    <div>
+                        <h1 class="mb-1" style="color: var(--wow-gold);">{{ raid.name }}</h1>
+                        <p class="mb-0 text-muted">{{ raid.get_instance_display }}</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <span class="badge badge-{{ raid.difficulty }} fs-6">
+                        {{ raid.get_difficulty_display }}
+                    </span>
+                    <span class="badge badge-{{ raid.guild.faction }} fs-6">
+                        {{ raid.guild.get_faction_display }}
+                    </span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-auto">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1" style="color: var(--wow-gold);"></i>
+                            Hermandad:
+                            <a href="{% url 'guild-detail' raid.guild.pk %}">
+                                <strong>{{ raid.guild.name }}</strong>
+                            </a>
+                        </small>
+                    </div>
+                    <div class="col-auto">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1" style="color: var(--wow-gold);"></i>
+                            <strong style="color: var(--wow-text);">{{ raid.scheduled_date|date:"d/m/Y \a \l\a\s H:i" }}</strong>
+                        </small>
+                    </div>
+                    <div class="col-auto">
+                        <small class="text-muted">
+                            <i class="fas fa-users me-1" style="color: var(--wow-gold);"></i>
+                            Máx. <strong style="color: var(--wow-text);">{{ raid.max_players }}</strong> jugadores
+                        </small>
+                    </div>
+                    {% if raid.created_by %}
+                    <div class="col-auto">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1" style="color: var(--wow-gold);"></i>
+                            Organiza: <strong style="color: var(--wow-text);">{{ raid.created_by.username }}</strong>
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if raid.description %}
+                <div class="mt-3 p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid var(--wow-border);">
+                    <p class="mb-0 text-muted">{{ raid.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4 text-end mt-3 mt-md-0">
+                {% if user.is_authenticated and user == raid.created_by or user.is_staff %}
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'raid-update' raid.pk %}" class="btn-wow-outline">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                    <a href="{% url 'raid-delete' raid.pk %}" class="btn btn-sm"
+                       style="color: #e74c3c; border: 1px solid #e74c3c; padding: 0.5rem 1rem;">
+                        <i class="fas fa-trash me-1"></i>Eliminar
+                    </a>
+                </div>
+                {% endif %}
+                <div class="mt-2">
+                    <a href="{% url 'raid-list' %}" class="text-muted small">
+                        <i class="fas fa-arrow-left me-1"></i>Volver a la lista
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Signups List -->
+    <div class="col-lg-8">
+        <div class="wow-card card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-list-check me-2"></i>Inscripciones</span>
+                <div>
+                    {% with confirmed=signups|length %}
+                    <span class="badge" style="background-color: rgba(200, 169, 81, 0.2); color: var(--wow-gold); border: 1px solid var(--wow-gold);">
+                        {{ confirmed }} / {{ raid.max_players }}
+                    </span>
+                    {% endwith %}
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if signups %}
+                <div class="table-responsive">
+                    <table class="table mb-0 wow-table" style="border: none; border-radius: 0;">
+                        <thead>
+                            <tr>
+                                <th>Personaje</th>
+                                <th>Clase</th>
+                                <th>Rol</th>
+                                <th>Nivel</th>
+                                <th>Estado</th>
+                                <th>Nota</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for signup in signups %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'character-detail' signup.character.pk %}" style="color: var(--wow-gold); text-decoration: none;">
+                                        <strong>{{ signup.character.name }}</strong>
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ signup.character.get_race_display }}</small>
+                                </td>
+                                <td><small>{{ signup.character.get_character_class_display }}</small></td>
+                                <td>
+                                    <span class="badge badge-{{ signup.character.role }}">
+                                        {{ signup.character.get_role_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small style="color: var(--wow-gold);">Nv.{{ signup.character.level }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ signup.status }}">{{ signup.get_status_display }}</span>
+                                </td>
+                                <td>
+                                    {% if signup.note %}
+                                    <small class="text-muted">{{ signup.note }}</small>
+                                    {% else %}
+                                    <small class="text-muted fst-italic">—</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-user-slash" style="font-size: 2.5rem; color: var(--wow-text-muted);"></i>
+                    <p class="mt-2 text-muted">Aún no hay inscripciones para esta banda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="col-lg-4">
+        <div class="wow-card card">
+            <div class="card-header">
+                <i class="fas fa-pen-to-square me-2"></i>Inscribirse
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    {% if user_signup %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Ya estás inscrito con
+                        <strong>{{ user_signup.character.name }}</strong>
+                        como
+                        <span class="badge badge-{{ user_signup.status }}">{{ user_signup.get_status_display }}</span>
+                    </div>
+                    {% else %}
+                    <form method="post" action="{% url 'raid-signup' raid.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-user-ninja me-1"></i>Personaje *
+                            </label>
+                            {{ signup_form.character }}
+                            {% if signup_form.character.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in signup_form.character.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-circle-check me-1"></i>Estado *
+                            </label>
+                            {{ signup_form.status }}
+                            {% if signup_form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in signup_form.status.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-comment me-1"></i>Nota
+                            </label>
+                            {{ signup_form.note }}
+                            {% if signup_form.note.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in signup_form.note.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn-wow btn">
+                                <i class="fas fa-check me-2"></i>Inscribirse
+                            </button>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Solo puedes inscribir personajes que pertenezcan a la hermandad organizadora.
+                        </small>
+                    </form>
+                    {% endif %}
+                {% else %}
+                <div class="text-center py-2">
+                    <i class="fas fa-lock" style="font-size: 2rem; color: var(--wow-text-muted);"></i>
+                    <p class="mt-2 text-muted">Debes iniciar sesión para inscribirte.</p>
+                    <a href="{% url 'login' %}" class="btn-wow btn btn-sm">
+                        <i class="fas fa-sign-in-alt me-1"></i>Iniciar Sesión
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Role distribution summary -->
+        <div class="wow-card card mt-3">
+            <div class="card-header">
+                <i class="fas fa-chart-pie me-2"></i>Distribución de Roles
+            </div>
+            <div class="card-body">
+                {% with tanks=signups|length %}
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div style="background: rgba(52, 152, 219, 0.1); border-radius: 8px; padding: 0.5rem; border: 1px solid rgba(52, 152, 219, 0.3);">
+                            <i class="fas fa-shield-alt" style="color: #3498db;"></i>
+                            <p class="mb-0 small" style="color: #3498db;">Tanques</p>
+                            <strong style="color: var(--wow-text);">
+                                {% with count=0 %}
+                                {% for s in signups %}{% if s.character.role == 'tank' %}{% with count=count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+                                {% endwith %}
+                                —
+                            </strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background: rgba(46, 204, 113, 0.1); border-radius: 8px; padding: 0.5rem; border: 1px solid rgba(46, 204, 113, 0.3);">
+                            <i class="fas fa-heart" style="color: #2ecc71;"></i>
+                            <p class="mb-0 small" style="color: #2ecc71;">Sanadores</p>
+                            <strong style="color: var(--wow-text);">—</strong>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background: rgba(231, 76, 60, 0.1); border-radius: 8px; padding: 0.5rem; border: 1px solid rgba(231, 76, 60, 0.3);">
+                            <i class="fas fa-crosshairs" style="color: #e74c3c;"></i>
+                            <p class="mb-0 small" style="color: #e74c3c;">DPS</p>
+                            <strong style="color: var(--wow-text);">—</strong>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-muted small text-center mt-2 mb-0">
+                    Total inscritos: <strong style="color: var(--wow-gold);">{{ signups|length }}</strong>
+                </p>
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
